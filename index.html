@@ -246,7 +246,7 @@
   <div class="cabecera">
     <img class="marca" src="logo.svg" alt="" width="56" height="56">
     <p class="tiempo">5 min</p>
-    <span class="etiqueta">Cuestionario / Questionnaire / Questionário / Questionnaire</span>
+    <span class="etiqueta"><span class="l" lang="es">Cuestionario</span> / <span class="l" lang="en">Questionnaire</span> / <span class="l" lang="pt">Questionário</span> / <span class="l" lang="fr">Questionnaire</span></span>
   </div>
   <h1>
     <span class="l" lang="es">Prácticas y sitios de estudio en ecología</span>
@@ -264,9 +264,9 @@
 
   <div class="idiomas" id="idiomas" aria-label="Idioma del cuestionario"></div>
 
-  <section class="respuestas" id="respuestas" hidden>
+  <section class="respuestas" id="respuestas">
     <h2>Desde dónde han respondido</h2>
-    <p class="cuenta" id="cuenta"></p>
+    <p class="cuenta" id="cuenta">Aún no hay respuestas.</p>
     <div id="mapa" role="img" aria-label="Mapa de respuestas recibidas por localidad y país"></div>
     <p class="nota" id="nota"></p>
   </section>
@@ -397,7 +397,7 @@
 
         (d.paises || []).forEach((p) => {
           capas.push(L.circleMarker([p.lat, p.lng], {
-            radius: radio(p.n), color: '#2C5878', weight: 1, fillColor: '#2C5878', fillOpacity: 0.18,
+            radius: radio(p.n), color: '#2C5878', weight: 1.5, fillColor: '#2C5878', fillOpacity: 0.45,
           }).bindTooltip(p.pais + ': ' + p.n + (p.n === 1 ? ' respuesta' : ' respuestas')));
         });
         (d.localidades || []).forEach((l) => {
