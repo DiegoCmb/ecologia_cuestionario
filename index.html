@@ -107,6 +107,9 @@
   .l[lang="fr"] { font-family: "Zilla Slab", Georgia, serif; font-size: 1.06em; }
 
   .marca { display: block; width: 56px; height: 56px; margin: 0 0 18px; }
+  .cabecera { display: flex; align-items: center; gap: 14px; margin: 0 0 18px; }
+  .cabecera .marca { margin: 0; }
+  .etiqueta { font-size: 0.95rem; letter-spacing: 0.02em; opacity: 0.75; }
   h1 {
     margin: 0 0 32px;
     font-weight: 400;
@@ -239,7 +242,10 @@
     <span id="fecha-publica"></span>
     <span id="visitas"></span>
   </div>
-  <img class="marca" src="logo.svg" alt="" width="56" height="56">
+  <div class="cabecera">
+    <img class="marca" src="logo.svg" alt="" width="56" height="56">
+    <span class="etiqueta">Cuestionario / Questionnaire / Questionário / Questionnaire</span>
+  </div>
   <h1>
     <span class="l" lang="es">Prácticas y sitios de estudio en ecología</span>
     <span class="l" lang="en">Practices and study sites in ecology</span>
