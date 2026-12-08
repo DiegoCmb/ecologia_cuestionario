@@ -214,6 +214,8 @@
     margin: 0 0 4px;
   }
   .respuestas .cuenta { margin: 0 0 14px; color: var(--tinta-suave); font-size: .95rem; }
+  .respuestas h2 .l, .respuestas .cuenta .l { display: block; }
+  .respuestas h2 .l + .l, .respuestas .cuenta .l + .l { margin-top: 2px; }
   #mapa {
     height: 340px;
     border: 1px solid var(--linea);
@@ -265,8 +267,8 @@
   <div class="idiomas" id="idiomas" aria-label="Idioma del cuestionario"></div>
 
   <section class="respuestas" id="respuestas">
-    <h2>Desde dónde han respondido</h2>
-    <p class="cuenta" id="cuenta">Aún no hay respuestas.</p>
+    <h2><span class="l" lang="es">Desde dónde han respondido</span><span class="l" lang="en">Where people have responded from</span><span class="l" lang="pt">De onde responderam</span><span class="l" lang="fr">D’où ont répondu les participants</span></h2>
+    <p class="cuenta" id="cuenta"><span class="l" lang="es">Aún no hay respuestas.</span><span class="l" lang="en">No responses yet.</span><span class="l" lang="pt">Ainda não há respostas.</span><span class="l" lang="fr">Pas encore de réponses.</span></p>
     <div id="mapa" role="img" aria-label="Mapa de respuestas recibidas por localidad y país"></div>
     <p class="nota" id="nota"></p>
   </section>
@@ -370,7 +372,16 @@
   const MAPA_URL = '';
 
   (function () {
-    if (!MAPA_URL || typeof L === 'undefined') return;
+    if (typeof L === 'undefined') return;
+
+    const mapa = L.map('mapa', { scrollWheelZoom: false, worldCopyJump: true }).setView([20, 0], 2);
+    L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png', {
+      attribution: '&copy; OpenStreetMap &copy; CARTO',
+      subdomains: 'abcd',
+      maxZoom: 10,
+    }).addTo(mapa);
+
+    if (!MAPA_URL) return;
 
     fetch(MAPA_URL)
       .then((r) => r.json())
@@ -384,13 +395,6 @@
         document.getElementById('nota').textContent =
           'Los puntos oscuros son localidades con ' + d.umbral + ' respuestas o más. ' +
           'Las demás respuestas se agrupan en el círculo claro de su país.';
-
-        const mapa = L.map('mapa', { scrollWheelZoom: false, worldCopyJump: true });
-        L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png', {
-          attribution: '&copy; OpenStreetMap &copy; CARTO',
-          subdomains: 'abcd',
-          maxZoom: 10,
-        }).addTo(mapa);
 
         const radio = (n) => 5 + Math.sqrt(n) * 4;
         const capas = [];
