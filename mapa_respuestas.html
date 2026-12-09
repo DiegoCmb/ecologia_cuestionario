@@ -1,0 +1,335 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Desde dónde han respondido | Where people have responded from | De onde responderam | D’où ont répondu</title>
+<meta name="description" content="Cuestionario breve y anónimo | A short, anonymous questionnaire | Questionário breve e anônimo | Questionnaire court et anonyme">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Prácticas y sitios de estudio en ecología | Practices and study sites in ecology | Práticas e locais de estudo em ecologia | Pratiques et sites d’étude en écologie">
+<meta property="og:description" content="Cuestionario breve y anónimo | A short, anonymous questionnaire | Questionário breve e anônimo | Questionnaire court et anonyme">
+<meta property="og:image" content="vista_previa.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Prácticas y sitios de estudio en ecología, en español, inglés, portugués y francés">
+<meta property="og:locale" content="es_MX">
+<meta property="og:locale:alternate" content="en_US">
+<meta property="og:locale:alternate" content="pt_BR">
+<meta property="og:locale:alternate" content="fr_FR">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="logo.svg" type="image/svg+xml">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Newsreader:opsz,wght@6..72,400;6..72,500&family=Public+Sans:wght@400;500;600&family=Zilla+Slab:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --fondo: #E1EADB;
+    --papel: #FFFFFF;
+    --tinta: #1B2830;
+    --tinta-suave: #56656E;
+    --linea: #D3DADD;
+    --acento: #2C5878;
+    --acento-hover: #22465F;
+    --inactivo: #9AA6AC;
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    background: var(--fondo);
+    color: var(--tinta);
+    font: 400 17px/1.6 "Public Sans", system-ui, sans-serif;
+  }
+  /* Fondo: curvas de nivel tenues (neutras: ni ciudad ni naturaleza) */
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    background: url("fondo.svg") center / cover no-repeat;
+    pointer-events: none;
+    z-index: -1;
+  }
+  /* Barra superior: fecha de apertura y contador de visitas */
+  .barra {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 6px 20px;
+    margin: 0 0 28px;
+    padding: 8px 0;
+    border-bottom: 1px solid var(--linea);
+    font-size: .88rem;
+    color: var(--tinta-suave);
+  }
+  .barra[hidden] { display: none; }
+  .barra strong { color: var(--tinta); font-weight: 600; }
+  .tiempo {
+    display: inline-block;
+    margin: 0 0 14px;
+    padding: 4px 12px;
+    border: 1px solid var(--linea);
+    border-radius: 999px;
+    background: var(--papel);
+    font-size: .92rem;
+    font-weight: 600;
+    color: var(--tinta);
+  }
+  /* Franja de logos institucionales */
+  .logos {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 28px 36px;
+    margin: 0 0 24px;
+    padding: 20px 24px;
+    background: var(--papel);
+    border: 1px solid var(--linea);
+    border-radius: 6px;
+  }
+  .logos img {
+    height: 64px;
+    width: auto;
+    display: block;
+  }
+  main {
+    max-width: 760px;
+    margin: 0 auto;
+    padding: 72px 24px 56px;
+  }
+
+  /* Cuatro lenguas con el mismo peso: cada una con su propia letra.
+     El tamaño se ajusta por familia para que las cuatro se vean iguales. */
+  .l[lang="es"] { font-family: "Newsreader", Georgia, serif; font-size: 1.07em; }
+  .l[lang="en"] { font-family: "Public Sans", system-ui, sans-serif; }
+  .l[lang="pt"] { font-family: "Instrument Serif", Georgia, serif; font-style: italic; font-size: 1.16em; }
+  .l[lang="fr"] { font-family: "Zilla Slab", Georgia, serif; font-size: 1.06em; }
+
+  .marca { display: block; width: 56px; height: 56px; margin: 0 0 18px; }
+  .cabecera { display: flex; align-items: center; gap: 14px; margin: 0 0 18px; }
+  .cabecera .marca { margin: 0; }
+  .etiqueta { font-size: 1.25rem; font-weight: 500; letter-spacing: 0.01em; opacity: 0.9; }
+  .cabecera .tiempo { margin: 0; }
+  h1 {
+    margin: 0 0 32px;
+    font-weight: 400;
+    font-size: clamp(1.55rem, 3.4vw, 2.15rem);
+    line-height: 1.18;
+    letter-spacing: -0.005em;
+  }
+  h1 .l { display: block; }
+  h1 .l + .l { margin-top: 6px; }
+  h1 .l[lang="pt"] { font-weight: 400; }
+
+  .presentacion {
+    max-width: 62ch;
+    margin: 0 0 40px;
+    color: var(--tinta);
+  }
+  .presentacion p { margin: 0; }
+  .presentacion { font-size: 1.06rem; }
+  .presentacion .l { line-height: 1.45; }
+  .presentacion .l + .l { margin-top: 4px; }
+
+  /* Selector de idioma */
+  .idiomas {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+    margin: 0 0 56px;
+  }
+  .idioma {
+    display: block;
+    width: 100%;
+    text-align: left;
+    background: var(--papel);
+    color: var(--tinta);
+    border: 1px solid var(--linea);
+    border-radius: 6px;
+    padding: 22px 22px 20px;
+    font: inherit;
+    cursor: pointer;
+    transition: border-color .15s, box-shadow .15s, transform .15s;
+  }
+  .idioma .lengua {
+    display: block;
+    font-size: 1.6rem;
+    font-weight: 400;
+    line-height: 1.15;
+    margin-bottom: 8px;
+  }
+  .idioma .accion {
+    display: block;
+    font-weight: 600;
+    color: var(--acento);
+  }
+  .idioma .detalle {
+    display: block;
+    margin-top: 4px;
+    font-size: .9rem;
+    color: var(--tinta-suave);
+  }
+  .idioma:hover:not(:disabled) {
+    border-color: var(--acento);
+    box-shadow: inset 0 0 0 1px var(--acento);
+  }
+  .idioma:hover:not(:disabled) .accion { color: var(--acento-hover); }
+  .idioma:focus-visible {
+    outline: 3px solid var(--acento);
+    outline-offset: 3px;
+  }
+  .idioma:disabled {
+    cursor: default;
+    background: transparent;
+    border-style: dashed;
+  }
+  .idioma .lengua[lang="es"] { font-size: 1.72rem; }
+  .idioma .lengua[lang="pt"] { font-size: 1.86rem; }
+  .idioma .lengua[lang="fr"] { font-size: 1.7rem; }
+  .idioma:disabled .lengua { color: var(--tinta-suave); }
+  .idioma:disabled .accion { color: var(--inactivo); font-weight: 500; }
+
+  footer {
+    border-top: 1px solid var(--linea);
+    padding-top: 22px;
+    font-size: .92rem;
+    color: var(--tinta-suave);
+  }
+  footer h2 {
+    font: 600 .92rem/1.4 "Public Sans", system-ui, sans-serif;
+    color: var(--tinta);
+    margin: 0 0 8px;
+  }
+  footer ul { list-style: none; margin: 0; padding: 0; }
+  footer li { margin: 0 0 4px; }
+  footer .inst { color: var(--tinta-suave); }
+  footer .nombre { color: var(--tinta); }
+
+  /* Mapa de respuestas */
+  .respuestas { margin: 0 0 48px; }
+  .respuestas[hidden] { display: none; }
+  .respuestas h2 {
+    font: 500 1.35rem/1.25 "Newsreader", Georgia, serif;
+    margin: 0 0 4px;
+  }
+  .respuestas .cuenta { margin: 0 0 14px; color: var(--tinta-suave); font-size: .95rem; }
+  .respuestas h2 .l, .respuestas .cuenta .l { display: block; }
+  .respuestas h2 .l + .l, .respuestas .cuenta .l + .l { margin-top: 2px; }
+  #mapa {
+    height: 340px;
+    border: 1px solid var(--linea);
+    border-radius: 6px;
+    background: #E8ECEB;
+  }
+  .respuestas .nota { margin: 10px 0 0; font-size: .85rem; color: var(--tinta-suave); }
+  .leaflet-container { font-family: "Public Sans", system-ui, sans-serif; }
+
+  @media (max-width: 560px) {
+    #mapa { height: 260px; }
+    main { padding: 44px 16px 40px; }
+    .logos { gap: 20px 24px; padding: 16px; }
+    .logos img { height: 48px; }
+    .idiomas { grid-template-columns: 1fr; }
+    h1 { font-size: 1.32rem; }
+    .marca { width: 44px; height: 44px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .idioma { transition: none; }
+  }
+</style>
+</head>
+<body>
+<main>
+  <div class="cabecera">
+    <img class="marca" src="logo.svg" alt="" width="56" height="56">
+    <span class="etiqueta"><span class="l" lang="es">Cuestionario</span> / <span class="l" lang="en">Questionnaire</span> / <span class="l" lang="pt">Questionário</span> / <span class="l" lang="fr">Questionnaire</span></span>
+  </div>
+
+  <section class="respuestas" id="respuestas">
+    <h2><span class="l" lang="es">Desde dónde han respondido</span><span class="l" lang="en">Where people have responded from</span><span class="l" lang="pt">De onde responderam</span><span class="l" lang="fr">D’où ont répondu les participants</span></h2>
+    <p class="cuenta" id="cuenta"><span class="l" lang="es">Aún no hay respuestas.</span><span class="l" lang="en">No responses yet.</span><span class="l" lang="pt">Ainda não há respostas.</span><span class="l" lang="fr">Pas encore de réponses.</span></p>
+    <div id="mapa" role="img" aria-label="Mapa de respuestas recibidas por localidad y país"></div>
+    <p class="nota" id="nota"></p>
+  </section>
+
+  <p class="nota volver">
+    <a href="index.html"><span class="l" lang="es">Volver al cuestionario</span><span class="l" lang="en">Back to the questionnaire</span><span class="l" lang="pt">Voltar ao questionário</span><span class="l" lang="fr">Retour au questionnaire</span></a>
+  </p>
+
+  <footer>
+    <div class="logos" aria-label="Instituciones participantes">
+      <img src="logos/unam.png" alt="Universidad Nacional Autónoma de México (UNAM)">
+      <img src="logos/instituto_ecologia.png" alt="Instituto de Ecología, UNAM">
+      <img src="logos/iimas.png" alt="Instituto de Investigaciones en Matemáticas Aplicadas y en Sistemas (IIMAS), UNAM">
+      <!-- Aparecen solos cuando se agreguen sus archivos a la carpeta logos/ -->
+      <img src="logos/instituto_biologia.png" alt="Instituto de Biología, UNAM" onerror="this.remove()">
+      <img src="logos/iies.png" alt="Instituto de Investigaciones en Ecosistemas y Sustentabilidad (IIES), UNAM" onerror="this.remove()">
+      <img src="logos/eesu_scme_horizontal.png" alt="EESU / SCME: Ecología y Evolución en Sistemas Urbanos, Sociedad Científica Mexicana de Ecología">
+      <img src="logos/irc.png" alt="The Institute for Regional Conservation (IRC)">
+    </div>
+    <h2>Responsables</h2>
+    <ul>
+      <li><span class="nombre">Dr. Diego Carmona</span> <span class="inst">· Instituto de Ecología, Unidad Mérida, UNAM; The Institute for Regional Conservation, Florida, EE. UU.</span></li>
+      <li><span class="nombre">Dr. Rodrigo Pacheco Muñoz</span> <span class="inst">· Instituto de Biología, UNAM</span></li>
+      <li><span class="nombre">Dr. Jesús Mario Siqueiros</span> <span class="inst">· IIMAS, Unidad Mérida, UNAM</span></li>
+      <li><span class="nombre">Dr. Jorge Schondube</span> <span class="inst">· IIES, UNAM</span></li>
+    </ul>
+  </footer>
+</main>
+
+<script>
+  /* Mapa de respuestas: se muestra aquí, después del cuestionario. */
+  /* ───────────────────────────────────────────────────────────────
+     MAPA DE RESPUESTAS
+     Pega aquí la URL de la aplicación web de Google Apps Script
+     (termina en /exec). Si se deja vacía, el mapa no se muestra.
+     ─────────────────────────────────────────────────────────────── */
+  const MAPA_URL = '';
+
+  (function () {
+    if (typeof L === 'undefined') return;
+
+    const mapa = L.map('mapa', { scrollWheelZoom: false, worldCopyJump: true }).setView([20, 0], 2);
+    L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}', {
+      attribution: 'Tiles &copy; Esri',
+      maxZoom: 10,
+    }).addTo(mapa);
+
+    if (!MAPA_URL) return;
+
+    fetch(MAPA_URL)
+      .then((r) => r.json())
+      .then((d) => {
+        const puntos = (d.localidades || []).length + (d.paises || []).length;
+        if (!d.total || !puntos) return;
+
+        document.getElementById('respuestas').hidden = false;
+        document.getElementById('cuenta').textContent =
+          d.total === 1 ? '1 respuesta hasta ahora.' : d.total + ' respuestas hasta ahora.';
+        document.getElementById('nota').textContent =
+          'Los puntos oscuros son localidades con ' + d.umbral + ' respuestas o más. ' +
+          'Las demás respuestas se agrupan en el círculo claro de su país.';
+
+        const radio = (n) => 5 + Math.sqrt(n) * 4;
+        const capas = [];
+
+        (d.paises || []).forEach((p) => {
+          capas.push(L.circleMarker([p.lat, p.lng], {
+            radius: radio(p.n), color: '#2C5878', weight: 1.5, fillColor: '#2C5878', fillOpacity: 0.45,
+          }).bindTooltip(p.pais + ': ' + p.n + (p.n === 1 ? ' respuesta' : ' respuestas')));
+        });
+        (d.localidades || []).forEach((l) => {
+          capas.push(L.circleMarker([l.lat, l.lng], {
+            radius: radio(l.n), color: '#1B2830', weight: 1, fillColor: '#2C5878', fillOpacity: 0.85,
+          }).bindTooltip(l.nombre + ', ' + l.pais + ': ' + l.n + ' respuestas'));
+        });
+
+        const grupo = L.featureGroup(capas).addTo(mapa);
+        mapa.fitBounds(grupo.getBounds().pad(0.4), { maxZoom: 5 });
+      })
+      .catch(() => { /* si falla la conexión, la página sigue funcionando sin mapa */ });
+  })();
+</script>
+</body>
+</html>

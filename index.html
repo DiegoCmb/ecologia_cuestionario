@@ -266,12 +266,7 @@
 
   <div class="idiomas" id="idiomas" aria-label="Idioma del cuestionario"></div>
 
-  <section class="respuestas" id="respuestas">
-    <h2><span class="l" lang="es">Desde dónde han respondido</span><span class="l" lang="en">Where people have responded from</span><span class="l" lang="pt">De onde responderam</span><span class="l" lang="fr">D’où ont répondu les participants</span></h2>
-    <p class="cuenta" id="cuenta"><span class="l" lang="es">Aún no hay respuestas.</span><span class="l" lang="en">No responses yet.</span><span class="l" lang="pt">Ainda não há respostas.</span><span class="l" lang="fr">Pas encore de réponses.</span></p>
-    <div id="mapa" role="img" aria-label="Mapa de respuestas recibidas por localidad y país"></div>
-    <p class="nota" id="nota"></p>
-  </section>
+
 
   <footer>
     <div class="logos" aria-label="Instituciones participantes">
@@ -364,56 +359,7 @@
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
 <script>
-  /* ───────────────────────────────────────────────────────────────
-     MAPA DE RESPUESTAS
-     Pega aquí la URL de la aplicación web de Google Apps Script
-     (termina en /exec). Si se deja vacía, el mapa no se muestra.
-     ─────────────────────────────────────────────────────────────── */
-  const MAPA_URL = '';
-
-  (function () {
-    if (typeof L === 'undefined') return;
-
-    const mapa = L.map('mapa', { scrollWheelZoom: false, worldCopyJump: true }).setView([20, 0], 2);
-    L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}', {
-      attribution: 'Tiles &copy; Esri',
-      maxZoom: 10,
-    }).addTo(mapa);
-
-    if (!MAPA_URL) return;
-
-    fetch(MAPA_URL)
-      .then((r) => r.json())
-      .then((d) => {
-        const puntos = (d.localidades || []).length + (d.paises || []).length;
-        if (!d.total || !puntos) return;
-
-        document.getElementById('respuestas').hidden = false;
-        document.getElementById('cuenta').textContent =
-          d.total === 1 ? '1 respuesta hasta ahora.' : d.total + ' respuestas hasta ahora.';
-        document.getElementById('nota').textContent =
-          'Los puntos oscuros son localidades con ' + d.umbral + ' respuestas o más. ' +
-          'Las demás respuestas se agrupan en el círculo claro de su país.';
-
-        const radio = (n) => 5 + Math.sqrt(n) * 4;
-        const capas = [];
-
-        (d.paises || []).forEach((p) => {
-          capas.push(L.circleMarker([p.lat, p.lng], {
-            radius: radio(p.n), color: '#2C5878', weight: 1.5, fillColor: '#2C5878', fillOpacity: 0.45,
-          }).bindTooltip(p.pais + ': ' + p.n + (p.n === 1 ? ' respuesta' : ' respuestas')));
-        });
-        (d.localidades || []).forEach((l) => {
-          capas.push(L.circleMarker([l.lat, l.lng], {
-            radius: radio(l.n), color: '#1B2830', weight: 1, fillColor: '#2C5878', fillOpacity: 0.85,
-          }).bindTooltip(l.nombre + ', ' + l.pais + ': ' + l.n + ' respuestas'));
-        });
-
-        const grupo = L.featureGroup(capas).addTo(mapa);
-        mapa.fitBounds(grupo.getBounds().pad(0.4), { maxZoom: 5 });
-      })
-      .catch(() => { /* si falla la conexión, la página sigue funcionando sin mapa */ });
-  })();
+  
 </script>
 <script>
   /* ───────────────────────────────────────────────────────────────
