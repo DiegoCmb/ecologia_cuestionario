@@ -308,8 +308,9 @@
         document.getElementById('cuenta').textContent =
           d.total === 1 ? '1 respuesta hasta ahora.' : d.total + ' respuestas hasta ahora.';
         document.getElementById('nota').textContent =
-          'Los puntos oscuros son localidades con ' + d.umbral + ' respuestas o más. ' +
-          'Las demás respuestas se agrupan en el círculo claro de su país.';
+          'Cada punto es una localidad con al menos ' + d.umbral +
+          (d.umbral === 1 ? ' respuesta. ' : ' respuestas. ') +
+          'Entre más grande el punto, más respuestas tiene.';
 
         const radio = (n) => 5 + Math.sqrt(n) * 4;
         const capas = [];
