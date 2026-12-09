@@ -237,6 +237,9 @@
   @media (prefers-reduced-motion: reduce) {
     .idioma { transition: none; }
   }
+  .volver { text-align: center; margin: 24px 0 8px; }
+  .volver a .l { display: block; }
+  .volver a .l + .l { margin-top: 2px; }
 </style>
 </head>
 <body>
@@ -278,6 +281,7 @@
   </footer>
 </main>
 
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
 <script>
   /* Mapa de respuestas: se muestra aquí, después del cuestionario. */
   /* ───────────────────────────────────────────────────────────────
