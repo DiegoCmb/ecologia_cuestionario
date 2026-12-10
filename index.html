@@ -6,8 +6,9 @@
 <title>Prácticas y sitios de estudio en ecología | Practices and study sites in ecology | Práticas e locais de estudo em ecologia | Pratiques et sites d’étude en écologie</title>
 <meta name="description" content="Cuestionario breve y anónimo | A short, anonymous questionnaire | Questionário breve e anônimo | Questionnaire court et anonyme">
 <meta property="og:type" content="website">
-<meta property="og:title" content="Prácticas y sitios de estudio en ecología | Practices and study sites in ecology | Práticas e locais de estudo em ecologia | Pratiques et sites d’étude en écologie">
+<meta property="og:title" content="Cuestionario: Prácticas y sitios de estudio en ecología">
 <meta property="og:description" content="Cuestionario breve y anónimo | A short, anonymous questionnaire | Questionário breve e anônimo | Questionnaire court et anonyme">
+<meta property="og:url" content="https://ecologia-cuestionario.netlify.app/">
 <meta property="og:image" content="vista_previa.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -317,88 +318,4 @@
 
   const IDIOMAS = [
     { id: 'es', lang: 'es', lengua: 'Español',   accion: 'Responder el cuestionario', detalle: 'Unos 5 minutos', pronto: 'Disponible pronto' },
-    { id: 'en', lang: 'en', lengua: 'English',   accion: 'Take the questionnaire',     detalle: 'About 5 minutes',     pronto: 'Available soon' },
-    { id: 'pt', lang: 'pt', lengua: 'Português', accion: 'Responder ao questionário',  detalle: 'Cerca de 5 minutos',  pronto: 'Disponível em breve' },
-    { id: 'fr', lang: 'fr', lengua: 'Français',  accion: 'Répondre au questionnaire',  detalle: 'Environ 5 minutes',        pronto: 'Bientôt disponible' },
-  ];
-
-  // Asigna A o B al azar (50 %) y recuerda la asignación en este navegador,
-  // para que una persona que vuelve a entrar vea la misma versión.
-  function version(idioma) {
-    const clave = 'cuestionario-version-' + idioma;
-    try {
-      const guardada = localStorage.getItem(clave);
-      if (guardada === 'A' || guardada === 'B') return guardada;
-    } catch (e) {}
-    const nueva = Math.random() < 0.5 ? 'A' : 'B';
-    try { localStorage.setItem(clave, nueva); } catch (e) {}
-    return nueva;
-  }
-
-  const contenedor = document.getElementById('idiomas');
-  IDIOMAS.forEach((i) => {
-    const f = FORMULARIOS[i.id];
-    const listo = f && f.A && f.B;
-    const boton = document.createElement('button');
-    boton.type = 'button';
-    boton.className = 'idioma';
-    boton.lang = i.lang;
-    boton.disabled = !listo;
-    boton.innerHTML =
-      '<span class="lengua l" lang="' + i.lang + '">' + i.lengua + '</span>' +
-      '<span class="accion">' + (listo ? i.accion : i.pronto) + '</span>' +
-      (listo ? '<span class="detalle">' + i.detalle + '</span>' : '');
-    if (listo) {
-      boton.addEventListener('click', () => {
-        window.location.href = f[version(i.id)];
-      });
-    }
-    contenedor.appendChild(boton);
-  });
-</script>
-
-<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
-<script>
-  
-</script>
-<script>
-  /* ───────────────────────────────────────────────────────────────
-     FECHA DE APERTURA Y CONTADOR (GoatCounter)
-     FECHA_PUBLICA: 'AAAA-MM-DD'. Antes de esa fecha dice "Abre al
-     público el…"; desde ese día, "Abierto al público desde el…".
-     GOATCOUNTER: el código del sitio en goatcounter.com (la parte
-     antes de .goatcounter.com). Vacío = no cuenta ni muestra nada.
-     ─────────────────────────────────────────────────────────────── */
-  const FECHA_PUBLICA = '';
-  const GOATCOUNTER = 'practicas-ecologia';
-
-  (function () {
-    const barra = document.getElementById('barra');
-    if (FECHA_PUBLICA) {
-      const [a, m, d] = FECHA_PUBLICA.split('-').map(Number);
-      const fecha = new Date(a, m - 1, d);
-      const texto = fecha.toLocaleDateString('es-MX', { day: 'numeric', month: 'long', year: 'numeric' });
-      const hoy = new Date(); hoy.setHours(0, 0, 0, 0);
-      document.getElementById('fecha-publica').innerHTML =
-        (hoy < fecha ? 'Abre al público el ' : 'Abierto al público desde el ') + '<strong>' + texto + '</strong>';
-      barra.hidden = false;
-    }
-    if (!GOATCOUNTER) return;
-    const base = 'https://' + GOATCOUNTER + '.goatcounter.com';
-    const s = document.createElement('script');
-    s.async = true;
-    s.dataset.goatcounter = base + '/count';
-    s.src = '//gc.zgo.at/count.js';
-    document.body.appendChild(s);
-    fetch(base + '/counter/TOTAL.json')
-      .then((r) => (r.ok ? r.json() : null))
-      .then((j) => {
-        if (!j || !j.count) return;
-        document.getElementById('visitas').innerHTML = '<strong>' + j.count + '</strong> visitas';
-        barra.hidden = false;
-      })
-      .catch(() => {});
-  })();
-</script>
-</body>
-</html>
+    { id: 'en', lang: 'en', lengua: 'English',   accion: 'Take
